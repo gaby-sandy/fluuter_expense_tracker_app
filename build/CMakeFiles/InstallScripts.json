@@ -1,0 +1,9 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/bibisteca/fluuter_expense_tracker_app/build/cmake_install.cmake",
+		"/home/bibisteca/fluuter_expense_tracker_app/build/flutter/cmake_install.cmake",
+		"/home/bibisteca/fluuter_expense_tracker_app/build/runner/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

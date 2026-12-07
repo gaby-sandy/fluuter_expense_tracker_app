@@ -1,0 +1,159 @@
+{
+	"configurations" : 
+	[
+		{
+			"abstractTargets" : 
+			[
+				{
+					"directoryIndex" : 1,
+					"id" : "PkgConfig::GIO::@2bb09fbb03a373b2cb34",
+					"jsonFile" : "target-PkgConfig__GIO-Debug-9c8c8a53b821017172c6.json",
+					"name" : "PkgConfig::GIO",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "PkgConfig::GLIB::@2bb09fbb03a373b2cb34",
+					"jsonFile" : "target-PkgConfig__GLIB-Debug-8a3950a8b3f638408fb2.json",
+					"name" : "PkgConfig::GLIB",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "PkgConfig::GTK::@2bb09fbb03a373b2cb34",
+					"jsonFile" : "target-PkgConfig__GTK-Debug-c84380cb22dcd0e74d4e.json",
+					"name" : "PkgConfig::GTK",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "PkgConfig::GTK::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-PkgConfig__GTK-Debug-ad46b02c8233e575da5c.json",
+					"name" : "PkgConfig::GTK",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "flutter::@2bb09fbb03a373b2cb34",
+					"jsonFile" : "target-flutter-Debug-40f45dcea67ea4f47425.json",
+					"name" : "flutter",
+					"projectIndex" : 0
+				}
+			],
+			"directories" : 
+			[
+				{
+					"abstractTargetIndexes" : 
+					[
+						3
+					],
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-Debug-22b11bcddbd327dce047.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.13"
+					},
+					"projectIndex" : 0,
+					"source" : "."
+				},
+				{
+					"abstractTargetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						4
+					],
+					"build" : "flutter",
+					"jsonFile" : "directory-flutter-Debug-2532e74ea4b2a3f3e226.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.10"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "flutter",
+					"targetIndexes" : 
+					[
+						1
+					]
+				},
+				{
+					"build" : "runner",
+					"jsonFile" : "directory-runner-Debug-4d05a6a7d0b66864416f.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.13"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "runner",
+					"targetIndexes" : 
+					[
+						0
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"abstractTargetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4
+					],
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2
+					],
+					"name" : "runner",
+					"targetIndexes" : 
+					[
+						0,
+						1
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 2,
+					"id" : "expense_tracker::@056c4f61b0156d1d9b06",
+					"jsonFile" : "target-expense_tracker-Debug-76f006c34741037a0609.json",
+					"name" : "expense_tracker",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "flutter_assemble::@2bb09fbb03a373b2cb34",
+					"jsonFile" : "target-flutter_assemble-Debug-1cf72ceccfffce566789.json",
+					"name" : "flutter_assemble",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/bibisteca/fluuter_expense_tracker_app/build",
+		"source" : "/home/bibisteca/fluuter_expense_tracker_app/expense_tracker/linux"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 12
+	}
+}

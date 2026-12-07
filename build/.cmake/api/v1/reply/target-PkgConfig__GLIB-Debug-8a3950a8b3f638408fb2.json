@@ -1,0 +1,98 @@
+{
+	"abstract" : true,
+	"backtrace" : 4,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_library",
+			"_pkg_create_imp_target",
+			"_pkg_recalculate",
+			"pkg_check_modules",
+			"set_property"
+		],
+		"files" : 
+		[
+			"/usr/share/cmake/Modules/FindPkgConfig.cmake",
+			"flutter/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 1
+			},
+			{
+				"command" : 3,
+				"file" : 1,
+				"line" : 26,
+				"parent" : 0
+			},
+			{
+				"command" : 2,
+				"file" : 0,
+				"line" : 1310,
+				"parent" : 1
+			},
+			{
+				"command" : 1,
+				"file" : 0,
+				"line" : 821,
+				"parent" : 2
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 795,
+				"parent" : 3
+			},
+			{
+				"command" : 4,
+				"file" : 0,
+				"line" : 802,
+				"parent" : 3
+			}
+		]
+	},
+	"codemodelVersion" : 
+	{
+		"major" : 2,
+		"minor" : 12
+	},
+	"id" : "PkgConfig::GLIB::@2bb09fbb03a373b2cb34",
+	"imported" : true,
+	"interfaceIncludes" : 
+	[
+		{
+			"isSystem" : true,
+			"path" : "/usr/include/glib-2.0"
+		},
+		{
+			"isSystem" : true,
+			"path" : "/usr/lib/glib-2.0/include"
+		},
+		{
+			"isSystem" : true,
+			"path" : "/usr/include/sysprof-6"
+		},
+		{
+			"isSystem" : true,
+			"path" : "/usr/include"
+		}
+	],
+	"interfaceLinkLibraries" : 
+	[
+		{
+			"backtrace" : 5,
+			"fragment" : "/usr/lib/libglib-2.0.so"
+		}
+	],
+	"local" : true,
+	"name" : "PkgConfig::GLIB",
+	"paths" : 
+	{
+		"build" : "flutter",
+		"source" : "flutter"
+	},
+	"sources" : [],
+	"type" : "INTERFACE_LIBRARY"
+}
