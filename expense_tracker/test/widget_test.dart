@@ -118,6 +118,11 @@ void main() {
     });
 
     testWidgets('opens the add-expense bottom sheet', (tester) async {
+      tester.view.physicalSize = const Size(1200, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       await tester.pumpWidget(const MaterialApp(home: Expenses()));
 
       await tester.tap(find.byIcon(Icons.add));
@@ -130,6 +135,11 @@ void main() {
     testWidgets('cancels and closes the add-expense bottom sheet', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(1200, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       await tester.pumpWidget(const MaterialApp(home: Expenses()));
 
       await tester.tap(find.byIcon(Icons.add));
