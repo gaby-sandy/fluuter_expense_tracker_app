@@ -21,8 +21,17 @@ class _ExpensesState extends State<Expenses> {
     ), // ← removi o `;` extra que estava aqui
   ];
 
-  void _addExpense() {
-    showModalBottomSheet(context: context, builder: (ctx) => NewExpense()); // obrigatorio passar o context que contem informações sobre a arvore de widgets e o builder que é uma função que retorna um widget
+  void _openNewExpenseModal() {
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => NewExpense(onAddExpense: _addExpense),
+    ); // obrigatorio passar o context que contem informações sobre a arvore de widgets e o builder que é uma função que retorna um widget
+  }
+
+  void _addExpense(Expense expense) {
+    setState(() {
+      _registeredExpenses.add(expense);
+    });
   }
 
   @override
@@ -30,7 +39,9 @@ class _ExpensesState extends State<Expenses> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Expense Tracker'),
-        actions: [IconButton(onPressed: _addExpense, icon: Icon(Icons.add))],
+        actions: [
+          IconButton(onPressed: _openNewExpenseModal, icon: Icon(Icons.add)),
+        ],
       ),
       body: Column(
         children: [
