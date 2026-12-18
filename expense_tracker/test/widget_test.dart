@@ -6,6 +6,8 @@
 // tree, read text, and verify that the values of widget properties are correct.
 
 import 'package:expense_tracker/modules/expense.dart';
+import 'package:expense_tracker/services/expense_api_service.dart';
+import 'package:expense_tracker/services/auth_service.dart';
 import 'package:expense_tracker/widgets/ExpenseItem/expense_item.dart';
 import 'package:expense_tracker/widgets/ExpensesList/expenses_list.dart';
 import 'package:expense_tracker/widgets/expenses.dart';
@@ -106,14 +108,32 @@ void main() {
   });
 
   group('Expenses', () {
-    testWidgets('shows the app title, welcome text and initial expense', (
-      tester,
-    ) async {
-      await tester.pumpWidget(const MaterialApp(home: Expenses()));
+    testWidgets('shows the wallet summary and loaded expenses', (tester) async {
+      final service = _FakeExpensesApiService([
+        _expenseJson(
+          id: 'initial-1',
+          title: 'Mercado',
+          amount: '125.50',
+          category: 'food',
+          date: '2026-12-07',
+        ),
+      ]);
 
-      expect(find.text('Expense Tracker'), findsOneWidget);
-      expect(find.text('Welcome to Expense Tracker!'), findsOneWidget);
-      expect(find.text('Flutter Course'), findsOneWidget);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Expenses(
+            service: service,
+            onSessionExpired: () {},
+            onLogout: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Minha carteira'), findsOneWidget);
+      expect(find.text('Movimentações'), findsOneWidget);
+      expect(find.text('R\$ 125,50'), findsNWidgets(2));
+      expect(find.text('Mercado'), findsOneWidget);
       expect(find.byIcon(Icons.add), findsOneWidget);
     });
 
@@ -123,13 +143,22 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(const MaterialApp(home: Expenses()));
-
-      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Expenses(
+            service: _FakeExpensesApiService(),
+            onSessionExpired: () {},
+            onLogout: () {},
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
-      expect(find.text('Save Expense'), findsOneWidget);
-      expect(find.text('Cancel'), findsOneWidget);
+      await tester.tap(find.text('Nova despesa').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Salvar despesa'), findsOneWidget);
+      expect(find.text('Cancelar'), findsOneWidget);
     });
 
     testWidgets('cancels and closes the add-expense bottom sheet', (
@@ -140,14 +169,79 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(const MaterialApp(home: Expenses()));
-
-      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Expenses(
+            service: _FakeExpensesApiService(),
+            onSessionExpired: () {},
+            onLogout: () {},
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Cancel'));
+
+      await tester.tap(find.text('Nova despesa').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancelar'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Save Expense'), findsNothing);
+      expect(find.text('Salvar despesa'), findsNothing);
     });
   });
+}
+
+class _FakeExpensesApiService implements ExpensesApiService {
+  _FakeExpensesApiService([List<Map<String, dynamic>>? initialExpenses])
+    : expenses = initialExpenses ?? [];
+
+  @override
+  final String baseUrl = 'https://test.invalid';
+
+  @override
+  final AuthService authService = AuthService(baseUrl: 'https://test.invalid');
+
+  final List<Map<String, dynamic>> expenses;
+  var _nextId = 1;
+
+  @override
+  Future<List<Map<String, dynamic>>> findAll() async => List.of(expenses);
+
+  @override
+  Future<Map<String, dynamic>> createExpense({
+    required String title,
+    required String amount,
+    required String category,
+    required String date,
+  }) async {
+    final expense = _expenseJson(
+      id: 'created-${_nextId++}',
+      title: title,
+      amount: amount,
+      category: category,
+      date: date,
+    );
+    expenses.add(expense);
+    return expense;
+  }
+
+  @override
+  Future<void> deleteExpense(String id) async {
+    expenses.removeWhere((expense) => expense['id'] == id);
+  }
+}
+
+Map<String, dynamic> _expenseJson({
+  required String id,
+  required String title,
+  required String amount,
+  required String category,
+  required String date,
+}) {
+  return {
+    'id': id,
+    'title': title,
+    'amount': amount,
+    'category': category,
+    'date': date,
+  };
 }

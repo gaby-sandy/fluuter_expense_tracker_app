@@ -1,159 +1,209 @@
 import 'package:material_ui/material_ui.dart';
-
+import 'package:intl/intl.dart';
 import 'package:expense_tracker/modules/expense.dart';
 
 class NewExpense extends StatefulWidget {
-  const NewExpense({super.key, required this.onAddExpense}); // required indica que o parâmetro é obrigatório, ou seja, deve ser fornecido ao criar uma instância do widget NewExpense.
-
-  final void Function(Expense expense) onAddExpense;
-
+  const NewExpense({super.key, required this.onAddExpense});
+  final Future<void> Function(Expense) onAddExpense;
   @override
-  State<NewExpense> createState() => _NewExpenseState(); // state<NewExpense> indica que o estado é do tipo NewExpense, ou seja, é um estado associado a esse widget específico.
+  State<NewExpense> createState() => _NewExpenseState();
 }
 
 class _NewExpenseState extends State<NewExpense> {
-  final _amountController = TextEditingController();
-  final _titleController = TextEditingController();
-  DateTime? _selectedDate;
+  final _form = GlobalKey<FormState>();
+  final _title = TextEditingController();
+  final _amount = TextEditingController();
+  DateTime _date = DateTime.now();
+  Category _category = Category.food;
+  bool _saving = false;
+  static const _categoryLabels = {
+    'food': 'Alimentação',
+    'travel': 'Viagem',
+    'entertainment': 'Lazer',
+    'shopping': 'Compras',
+    'bills': 'Contas',
+    'other': 'Outros',
+  };
+  String? _error;
 
-  Category _selectedCategory = Category.food;
+  String? _validateAmount(String? input) {
+    final value = (input ?? '').trim().replaceAll(',', '.');
+    if (!RegExp(r'^(0|[1-9]\d{0,9})(\.\d{1,2})?$').hasMatch(value) ||
+        (double.tryParse(value) ?? 0) <= 0) {
+      return 'Informe um valor positivo com até 2 casas decimais.';
+    }
+    return null;
+  }
 
-  void _presentDatePicker() async {
-    final pickDate = await showDatePicker(
+  Future<void> _pickDate() async {
+    final selected = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: _date,
       firstDate: DateTime(2022),
       lastDate: DateTime.now(),
     );
-
-    setState(() {
-      _selectedDate = pickDate;
-    });
+    if (mounted && selected != null) setState(() => _date = selected);
   }
 
-  void submitExpenseData() {
-    final enteredTitle = _titleController.text.trim();
-    final enteredAmount = double.tryParse(_amountController.text);
-    if (enteredTitle.isEmpty ||
-        enteredAmount == null ||
-        enteredAmount <= 0 ||
-        _selectedDate == null) {
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Invalid Input'),
-          content: const Text('Please enter a valid title, amount, and date.'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-              },
-              child: const Text('Okay'),
-            ),
-          ],
+  Future<void> _submit() async {
+    if (_saving || !_form.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await widget.onAddExpense(
+        Expense(
+          id: '',
+          title: _title.text.trim(),
+          amount: double.parse(_amount.text.trim().replaceAll(',', '.')),
+          date: _date,
+          category: _category,
         ),
       );
-      return;
+      if (!mounted) return;
+      setState(() => _saving = false);
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = e.toString().replaceFirst('Exception: ', '');
+          _saving = false;
+        });
+      }
     }
-    widget.onAddExpense(
-      Expense(
-        id: DateTime.now().toString(),
-        title: enteredTitle,
-        amount: enteredAmount,
-        date: _selectedDate!,
-        category: _selectedCategory,
-      ),
-    );
   }
 
   @override
   void dispose() {
-    _titleController.dispose();
-    _amountController.dispose();
+    _title.dispose();
+    _amount.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        //recebe apenas 1 widget filho, mas esse widget filho pode ser um widget que contém outros widgets, como o Column, que é um widget que organiza seus filhos em uma coluna vertical.
-        children: [
-          // recebe uma lista de widgets filhos, que serão organizados verticalmente pelo Column.
-          TextField(
-            controller: _titleController,
-            decoration: const InputDecoration(labelText: 'Title'),
-            keyboardType: TextInputType.name,
-            maxLength: 50,
+    final theme = Theme.of(context);
+    return PopScope(
+      canPop: !_saving,
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            24,
+            24,
+            24,
+            MediaQuery.of(context).viewInsets.bottom + 24,
           ),
-
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _amountController,
-                  decoration: const InputDecoration(labelText: 'Amount'),
-                  keyboardType: TextInputType.number,
-                ),
-              ),
-
-              Expanded(
-                child: DropdownButton(
-                  value: _selectedCategory,
-                  isExpanded: true,
-                  items: Category.values.map((category) {
-                    return DropdownMenuItem(
-                      value: category,
-                      child: Text(category.name.toUpperCase()),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    if (value == null) {
-                      return;
-                    }
-                    setState(() {
-                      _selectedCategory = value;
-                    });
-                  },
-                ),
-              ),
-              const SizedBox(width: 16), // espaçamento entre os widgets
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Form(
+                key: _form,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    IconButton(
-                      onPressed: _presentDatePicker,
-                      icon: Icon(Icons.calendar_month),
-                    ),
                     Text(
-                      _selectedDate != null
-                          ? formatter.format(_selectedDate!)
-                          : 'No Date Chosen',
+                      'Nova despesa',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Registre uma nova movimentação na sua carteira.',
+                    ),
+                    const SizedBox(height: 24),
+                    TextFormField(
+                      controller: _title,
+                      enabled: !_saving,
+                      maxLength: 120,
+                      decoration: const InputDecoration(
+                        labelText: 'Título',
+                        prefixIcon: Icon(Icons.edit_outlined),
+                      ),
+                      validator: (v) =>
+                          (v ?? '').trim().isEmpty ? 'Informe o título.' : null,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _amount,
+                      enabled: !_saving,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Valor',
+                        prefixText: 'R\$ ',
+                      ),
+                      validator: _validateAmount,
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<Category>(
+                      initialValue: _category,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Categoria',
+                        prefixIcon: Icon(Icons.category_outlined),
+                      ),
+                      items: Category.values
+                          .map(
+                            (c) => DropdownMenuItem(
+                              value: c,
+                              child: Text(_categoryLabels[c.name] ?? c.name),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: _saving
+                          ? null
+                          : (v) {
+                              if (v != null) setState(() => _category = v);
+                            },
+                    ),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      onPressed: _saving ? null : _pickDate,
+                      icon: const Icon(Icons.calendar_today_outlined),
+                      label: Text(DateFormat('dd/MM/yyyy').format(_date)),
+                    ),
+                    const SizedBox(height: 16),
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          _error!,
+                          style: TextStyle(color: theme.colorScheme.error),
+                        ),
+                      ),
+                    FilledButton(
+                      onPressed: _saving ? null : _submit,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: _saving
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Salvar despesa'),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: _saving
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                      child: const Text('Cancelar'),
                     ),
                   ],
                 ),
               ),
-            ],
+            ),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              ElevatedButton(
-                onPressed: () {},
-                child: const Text('Save Expense'),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context); // fecha o modal
-                },
-                child: const Text('Cancel'),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
